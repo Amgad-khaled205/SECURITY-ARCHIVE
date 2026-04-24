@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>بوابة الأمن السيبراني الرقمية | محمود صابر</title>
+    <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+    <style>
+        body { margin: 0; font-family: 'Segoe UI', Tahoma, sans-serif; background: #010a10; color: white; overflow-x: hidden; }
+        
+        /* حاوية الخلفية المزدوجة */
+        #bg-container { position: fixed; width: 100%; height: 100%; z-index: -1; top: 0; left: 0; background: linear-gradient(to bottom, #000b14, #001a1a); }
+        #matrix-canvas { position: absolute; top: 0; left: 0; opacity: 0.15; } 
+        #particles-js { position: absolute; width: 100%; height: 100%; top: 0; left: 0; }
+
+        nav { 
+            background: rgba(13, 17, 23, 0.85); padding: 10px; display: flex; flex-wrap: wrap; justify-content: center; 
+            gap: 10px; border-bottom: 2px solid #00ffcc; position: sticky; top: 0; z-index: 100; backdrop-filter: blur(15px);
+        }
+        .nav-btn { 
+            background: transparent; border: 1px solid #00ffcc; color: #00ffcc; 
+            padding: 8px 15px; border-radius: 5px; cursor: pointer; font-weight: bold; transition: 0.3s;
+        }
+        .nav-btn:hover, .nav-btn.active { background: #00ffcc; color: black; box-shadow: 0 0 20px #00ffcc; }
+        .home-btn { border-color: #00d4ff; color: #00d4ff; }
+
+        .viewer-container { width: 100%; height: 75vh; display: flex; justify-content: center; align-items: center; }
+        iframe { width: 95%; height: 100%; border: 2px solid rgba(0, 255, 204, 0.3); background: white; border-radius: 8px; display: none; box-shadow: 0 0 30px rgba(0,255,204,0.1); }
+
+        .welcome-box { text-align: center; padding: 20px; z-index: 10; }
+        .welcome-box h1 { font-size: 3rem; color: #00ffcc; text-shadow: 0 0 15px #00ffcc; margin-bottom: 10px; }
+
+        #about-section {
+            background: rgba(10, 25, 35, 0.9); padding: 40px; border-radius: 20px;
+            margin: 50px auto; max-width: 1000px; border-right: 5px solid #00ffcc; text-align: right;
+            backdrop-filter: blur(10px); border: 1px solid rgba(0, 255, 204, 0.2);
+        }
+        #about-section h2 { color: #00ffcc; border-bottom: 1px solid rgba(0, 255, 204, 0.1); padding-bottom: 10px; }
+        .about-text { font-size: 1.15rem; line-height: 2; color: #ccf2ff; }
+
+        footer { text-align: center; padding: 20px; opacity: 0.6; font-size: 0.85rem; letter-spacing: 1px; }
+    </style>
+</head>
+<body>
+
+<div id="bg-container">
+    <canvas id="matrix-canvas"></canvas>
+    <div id="particles-js"></div>
+</div>
+
+<nav>
+    <button class="nav-btn home-btn" onclick="goHome(this)">🏠 الرئيسية</button>
+    <button class="nav-btn" onclick="openFile('biblio.pdf', this)">📚 الببليوجرافيا</button>
+    <button class="nav-btn" onclick="openFile('authors.pdf', this)">👨‍💻 كشاف المؤلفين</button>
+    <button class="nav-btn" onclick="openFile('titles.pdf', this)">📑 كشاف العناوين</button>
+    <button class="nav-btn" onclick="openFile('journals.pdf', this)">📰 قائمة الدوريات</button>
+    <button class="nav-btn" onclick="openFile('conferences.pdf', this)">🤝 قائمة المؤتمرات</button>
+</nav>
+
+<div class="viewer-container" id="screen">
+    <div id="welcomeArea" class="welcome-box">
+        <h1>SECURITY ARCHIVE</h1>
+        <p style="font-size: 1.4rem; color: #00d4ff;">ببليوجرافية الأمن السيبراني الرقمية</p>
+        <p style="opacity: 0.7;">نظام التوثيق وحصر الإنتاج الفكري - 2026</p>
+    </div>
+    <iframe id="pdfFrame" src=""></iframe>
+</div>
+
+<div id="about-section">
+    <h2>عن المشروع</h2>
+    <div class="about-text">
+        <p>مشروع بحثي متقدم يهدف إلى حصر وتصنيف الإنتاج الفكري في علوم <strong>الأمن السيبراني</strong>. تم الاعتماد على معايير الوصف الببليوجرافي الحديثة لتنظيم المصادر من كتب وأبحاث ومؤتمرات، مما يسهل على الباحثين الوصول للمعلومة بدقة وسرعة عالية في بيئة رقمية آمنة.</p>
+    </div>
+</div>
+
+<footer>قسم علم المعلومات - كلية الآداب - 2026 &copy;</footer>
+
+<script>
+    // تأثير الماتريكس
+    const canvas = document.getElementById('matrix-canvas');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    const characters = "010101SECURECYBERDATA";
+    const fontSize = 16;
+    const columns = canvas.width / fontSize;
+    const drops = Array(Math.floor(columns)).fill(1);
+
+    function drawMatrix() {
+        ctx.fillStyle = "rgba(0, 11, 20, 0.05)";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = "#00ffcc";
+        ctx.font = fontSize + "px monospace";
+        for (let i = 0; i < drops.length; i++) {
+            const text = characters.charAt(Math.floor(Math.random() * characters.length));
+            ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+            if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) drops[i] = 0;
+            drops[i]++;
+        }
+    }
+    setInterval(drawMatrix, 50);
+
+    function goHome(btn) {
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('pdfFrame').style.display = 'none';
+        document.getElementById('welcomeArea').style.display = 'block';
+    }
+
+    function openFile(path, btn) {
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const frame = document.getElementById('pdfFrame');
+        const welcome = document.getElementById('welcomeArea');
+        welcome.style.display = 'none';
+        frame.style.display = 'block';
+        frame.src = path;
+    }
+
+    // تأثير الجسيمات
+    particlesJS('particles-js', {
+        "particles": {
+            "number": { "value": 120 },
+            "color": { "value": "#00ffcc" },
+            "shape": { "type": "circle" },
+            "opacity": { "value": 0.3 },
+            "size": { "value": 2 },
+            "line_linked": { "enable": true, "distance": 150, "color": "#00ffcc", "opacity": 0.2, "width": 1 },
+            "move": { "enable": true, "speed": 1.5 }
+        },
+        "interactivity": { "events": { "onhover": { "enable": true, "mode": "grab" } } }
+    });
+
+    window.onresize = () => { canvas.width = window.innerWidth; canvas.height = window.innerHeight; };
+</script>
+
+</body>
+</html>
